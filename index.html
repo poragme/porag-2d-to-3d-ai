@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porag 2D to 3D AI — Free Online Image to 3D Model Converter</title>
+<meta name="description" content="Turn any 2D image into a full 360 degree 3D model with free online AI. No sign-up. Download GLB, OBJ or STL. Private in-browser relief modes included.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" width="38" height="38" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 6 88 28v44L50 94 12 72V28Z" fill="#0B7A55"/>
+      <path d="M50 6 88 28 50 50 12 28Z" fill="#12A373"/>
+      <path d="M50 50v44L12 72V28Z" fill="#085C40"/>
+      <path d="M50 50 88 28v44L50 94Z" fill="#0B7A55"/>
+    </svg>
+    <div>
+      <h1>Porag 2D to 3D AI</h1>
+      <p>Image to full 360° 3D model converter — free, no sign-up</p>
+    </div>
+  </div>
+  <nav class="top-links">
+    <a href="https://porag.me" target="_blank" rel="noopener">porag.me</a>
+    <a href="https://github.com/poragme/porag-2d-to-3d-ai" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <!-- ============ CONTROL PANEL ============ -->
+  <aside class="panel">
+    <section class="card">
+      <h2><span class="step">1</span> Add your image</h2>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload an image">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        <strong>Drag &amp; drop an image here</strong>
+        <span>or click to choose a file (PNG, JPG, WebP)</span>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <div class="sample-row">
+        <span>No image handy?</span>
+        <button id="sampleLandscape" class="btn btn-ghost btn-sm" type="button">Sample: Landscape</button>
+        <button id="sampleApple" class="btn btn-ghost btn-sm" type="button">Sample: Apple</button>
+      </div>
+      <figure id="originalWrap" class="original" hidden>
+        <img id="originalImg" alt="Your original 2D image">
+        <figcaption id="originalName">Original image</figcaption>
+      </figure>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">2</span> Choose how to convert</h2>
+      <div class="mode-grid" role="radiogroup" aria-label="Conversion mode">
+        <button type="button" class="mode active" data-mode="full360" role="radio" aria-checked="true">
+          <strong>360° AI Model (Online) ⭐</strong>
+          <span>Real full 360° model with front, sides and back. Best for one object, toy, product or character on a plain background.</span>
+          <em>Your image is sent to free Hugging Face AI for this mode. About 30–90 seconds. Free daily limit: a few models per day.</em>
+        </button>
+        <button type="button" class="mode" data-mode="ai" role="radio" aria-checked="false">
+          <strong>AI Depth Relief (Private)</strong>
+          <span>AI estimates distance in the photo and builds a 3D relief. Best for photos &amp; scenes. Front view only, not 360°.</span>
+          <em>Runs in your browser, image never uploaded. First use downloads the AI model (~50 MB).</em>
+        </button>
+        <button type="button" class="mode" data-mode="silhouette" role="radio" aria-checked="false">
+          <strong>Silhouette Extrude</strong>
+          <span>Cuts out the subject shape and raises it like a badge. Best for logos &amp; objects on plain background.</span>
+          <em>Instant, no download.</em>
+        </button>
+        <button type="button" class="mode" data-mode="brightness" role="radio" aria-checked="false">
+          <strong>Brightness Depth</strong>
+          <span>Bright areas come forward, dark areas go back. Best for drawings &amp; patterns.</span>
+          <em>Instant, no download.</em>
+        </button>
+      </div>
+      <button id="convertBtn" class="btn btn-primary btn-big" type="button" disabled>Convert to 3D</button>
+      <button id="fallbackBtn" class="btn btn-outline btn-big" type="button" hidden>Use free private relief mode instead</button>
+      <div id="progressWrap" class="progress-wrap" hidden>
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+        <p id="progressText" class="progress-text">Working…</p>
+      </div>
+      <p id="status" class="status" role="status">Add an image to start.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">3</span> Adjust the model <small>(relief modes)</small></h2>
+      <label class="ctl">
+        <span>Depth strength <output id="depthOut">1.00</output></span>
+        <input type="range" id="depthRange" min="0" max="2.5" step="0.01" value="1">
+      </label>
+      <label class="ctl">
+        <span>Detail (resolution) <output id="detailOut">180</output></span>
+        <input type="range" id="detailRange" min="60" max="320" step="10" value="180">
+      </label>
+      <label class="ctl">
+        <span>Smoothing <output id="smoothOut">2</output></span>
+        <input type="range" id="smoothRange" min="0" max="8" step="1" value="2">
+      </label>
+      <label class="ctl">
+        <span>Background cut <output id="bgOut">20</output></span>
+        <input type="range" id="bgRange" min="0" max="80" step="1" value="20">
+      </label>
+      <div class="toggle-grid">
+        <label class="toggle"><input type="checkbox" id="removeBg" checked> Remove background</label>
+        <label class="toggle"><input type="checkbox" id="invertDepth"> Invert depth</label>
+        <label class="toggle"><input type="checkbox" id="autoRotate" checked> Auto-rotate</label>
+        <label class="toggle"><input type="checkbox" id="wireframe"> Wireframe</label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">4</span> Download your 3D model</h2>
+      <div class="download-row">
+        <button id="dlGlb" class="btn btn-primary" type="button" disabled>GLB</button>
+        <button id="dlObj" class="btn btn-outline" type="button" disabled>OBJ</button>
+        <button id="dlStl" class="btn btn-outline" type="button" disabled>STL</button>
+      </div>
+      <p class="hint">GLB keeps the colors and opens in Blender, Windows 3D Viewer and most game engines. STL is for 3D printing.</p>
+    </section>
+
+    <section class="card note">
+      <h2>How it works — honestly</h2>
+      <p><strong>360° AI (Online):</strong> your image is sent to free AI models on <strong>Hugging Face</strong> (Stable Fast 3D, or Hunyuan3D-2mini if the first is busy). They invent the sides and back, so you get a real full 360° model you can rotate all the way around. Free GPU quota is small — roughly a few models per day per person, no sign-up. If the daily free limit ends, this page tells you plainly.</p>
+      <p><strong>Relief modes (Private):</strong> AI Depth, Silhouette and Brightness run entirely in your browser. Your image never leaves your device and there is no daily limit — but the result is a front-view 3D relief, not 360°.</p>
+      <p>Tip for best 360° results: one clear object in the center, plain background, whole object visible.</p>
+    </section>
+  </aside>
+
+  <!-- ============ 3D VIEWPORT ============ -->
+  <section class="viewport-card">
+    <div id="viewport" class="viewport">
+      <canvas id="gl"></canvas>
+      <div id="emptyState" class="empty-state">
+        <svg width="72" height="72" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 6 88 28v44L50 94 12 72V28Z" fill="none" stroke="#3d5a4c" stroke-width="3"/>
+          <path d="M50 6v44m0 0L12 28m38 22 38-22M50 50v44" fill="none" stroke="#3d5a4c" stroke-width="3"/>
+        </svg>
+        <p>Your 3D model will appear here</p>
+        <span>Add an image, pick a mode, press Convert</span>
+      </div>
+      <div class="view-tools">
+        <button id="resetView" class="tool-btn" type="button" title="Reset camera">Reset view</button>
+      </div>
+      <div id="meshStats" class="mesh-stats" hidden></div>
+    </div>
+    <p class="view-hint">Drag to rotate &nbsp;•&nbsp; Scroll or pinch to zoom &nbsp;•&nbsp; Right-drag or two fingers to pan</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>Porag 2D to 3D AI — a free tool by <a href="https://porag.me" target="_blank" rel="noopener">Porag Apps</a>, Bangladesh. No sign-up, no ads.</p>
+</footer>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
