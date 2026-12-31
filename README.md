@@ -2,6 +2,12 @@
 
 Free online 2D image to **full 360° 3D model** converter. No sign-up.
 
+## Screenshots
+
+![Porag 2D to 3D AI](screenshots/desktop.png)
+
+![3D model result](screenshots/model-360.png)
+
 **Live site:** https://poragme.github.io/porag-2d-to-3d-ai/
 
 ## Modes
